@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es">
+<head> <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#c1121f">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RED FLAGS LABORALES 🚩</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
+  body{background:#0f0f0f;color:#fff;min-height:100vh}
+  header{background:#c1121f;padding:28px 20px;text-align:center;box-shadow:0 4px 20px rgba(193,18,31,.4)}
+  header h1{font-size:2.6rem;letter-spacing:1px}
+  header p{opacity:.9;margin-top:6px;font-size:1.05rem}
+  .container{max-width:1100px;margin:0 auto;padding:20px}
+  .top-bar{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0}
+  .top-bar input,.top-bar select{flex:1;min-width:200px;padding:13px 15px;border-radius:10px;border:1px solid #333;background:#1c1c1c;color:#fff;font-size:1rem;outline:none}
+  .top-bar input:focus,.top-bar select:focus{border-color:#c1121f}
+  .btn{background:#c1121f;color:#fff;border:none;padding:13px 22px;border-radius:10px;font-weight:800;cursor:pointer;font-size:1rem}
+  .btn:hover{background:#e5383b}
+  .btn-ghost{background:#222;border:1px solid #444}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+  .stat{background:#1a1a1a;border:1px solid #2a2a2a;border-radius:14px;padding:16px;text-align:center}
+  .stat b{font-size:1.8rem;color:#ff4d4d;display:block}
+  .stat span{font-size:.85rem;opacity:.7}
+  .layout{display:grid;grid-template-columns:360px 1fr;gap:20px;align-items:start}
+  .form-card,.card{background:#1a1a1a;border:1px solid #2a2a2a;border-radius:16px;padding:20px}
+  .form-card h2{margin-bottom:14px;font-size:1.3rem}
+  .form-card label{font-size:.85rem;opacity:.8;display:block;margin:12px 0 5px}
+  .form-card input,.form-card select,.form-card textarea{width:100%;padding:11px 12px;border-radius:9px;border:1px solid #333;background:#111;color:#fff;outline:none}
+  .form-card textarea{resize:vertical;min-height:90px}
+  .tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+  .tag-btn{padding:7px 10px;border-radius:20px;border:1px solid #444;background:#222;color:#ddd;cursor:pointer;font-size:.82rem}
+  .tag-btn.active{background:#c1121f;border-color:#c1121f;color:#fff}
+  .stars{display:flex;gap:5px;font-size:1.8rem;cursor:pointer}
+  .stars span{opacity:.3}
+  .stars span.active{opacity:1}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .filter-btn{padding:8px 14px;border-radius:20px;border:1px solid #333;background:#1c1c1c;color:#fff;cursor:pointer}
+  .filter-btn.active{background:#fff;color:#000;font-weight:700}
+  .card{margin-bottom:14px;position:relative}
+  .card-top{display:flex;justify-content:space-between;gap:10px}
+  .card h3{font-size:1.25rem}
+  .card small{opacity:.6}
+  .puesto{color:#ffb3b3;font-weight:700;margin:4px 0}
+  .desc{line-height:1.5;margin:10px 0;color:#e8e8e8}
+  .pill{display:inline-block;padding:5px 10px;border-radius:20px;font-size:.78rem;font-weight:700;margin-right:6px;margin-bottom:6px}
+  .Pago{background:#ffcc00;color:#000}
+  .Horario{background:#ff6b35;color:#fff}
+  .Ambiente{background:#9b5de5;color:#fff}
+  .Contrato{background:#00a8cc;color:#fff}
+  .Crecimiento{background:#06d6a0;color:#000}
+  .Otro{background:#555;color:#fff}
+  .meta{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:.85rem;opacity:.8}
+  .delete{background:none;border:none;color:#ff6b6b;cursor:pointer;font-size:1.1rem}
+  .empty{text-align:center;padding:40px;opacity:.6}
+  @media(max-width:850px){.layout{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr 1fr}header h1{font-size:2rem}}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🚩 RED FLAGS LABORALES</h1>
+  <p>Reseñas reales de lugares donde hemos trabajado. Que nadie más caiga.</p>
+</header>
+
+<div class="container">
+  <div class="stats">
+    <div class="stat"><b id="totalCount">0</b><span>Empresas reseñadas</span></div>
+    <div class="stat"><b id="avgRating">-</b><span>Calificación promedio</span></div>
+    <div class="stat"><b id="worstCount">0</b><span>Con 1 estrella</span></div>
+  </div>
+
+  <div class="top-bar">
+    <input type="text" id="search" placeholder="🔍 Buscar empresa o puesto... Ej: Call center, Restaurante...">
+    <select id="sort">
+      <option value="new">Más recientes</option>
+      <option value="worst">Peor calificadas</option>
+      <option value="best">Mejor calificadas</option>
+    </select>
+    <button class="btn btn-ghost" onclick="exportar()">📤 Exportar</button>
+  </div>
+
+  <div class="layout">
+    <!-- FORMULARIO -->
+    <div class="form-card">
+      <h2>➕ Agregar reseña</h2>
+      <label>Nombre de la empresa *</label>
+      <input type="text" id="empresa" placeholder="Ej: Empresa Ejemplo S.A.">
+      <label>Puesto</label>
+      <input type="text" id="puesto" placeholder="Ej: Cajero, Soporte, Mesero...">
+      <label>Ciudad</label>
+      <input type="text" id="ciudad" placeholder="Ej: Guadalajara, CDMX...">
+      <label>¿Cuánto le das? (1 = huyan, 5 = decente)</label>
+      <div class="stars" id="stars">
+        <span data-v="1">⭐</span><span data-v="2">⭐</span><span data-v="3">⭐</span><span data-v="4">⭐</span><span data-v="5">⭐</span>
+      </div>
+      <label>Tipo de Red Flag (puedes elegir varias)</label>
+      <div class="tags" id="tags">
+        <button type="button" class="tag-btn" data-t="Pago">💸 Pago</button>
+        <button type="button" class="tag-btn" data-t="Horario">⏰ Horario</button>
+        <button type="button" class="tag-btn" data-t="Ambiente">😡 Ambiente</button>
+        <button type="button" class="tag-btn" data-t="Contrato">📄 Contrato</button>
+        <button type="button" class="tag-btn" data-t="Crecimiento">📉 Crecimiento</button>
+        <button type="button" class="tag-btn" data-t="Otro">🚩 Otro</button>
+      </div>
+      <label>Cuéntanos tu experiencia *</label>
+      <textarea id="experiencia" placeholder="Ej: Nos hacían quedarnos 2 horas extra sin paga, no daban contrato y el jefe gritaba..."></textarea>
+      <label>Tu nombre o apodo (opcional)</label>
+      <input type="text" id="autor" placeholder="Ej: Anónimo, Ex-empleado...">
+      <br><br>
+      <button class="btn" style="width:100%" onclick="agregarResena()">PUBLICAR RESEÑA 🚩</button>
+      <p style="font-size:.8rem;opacity:.6;margin-top:10px;text-align:center">Se publica de forma anónima si no pones tu nombre.</p>
+    </div>
+
+    <!-- LISTA -->
+    <div>
+      <div class="filters" id="filters">
+        <button class="filter-btn active" data-f="Todos">Todos</button>
+        <button class="filter-btn" data-f="Pago">💸 Pago</button>
+        <button class="filter-btn" data-f="Horario">⏰ Horario</button>
+        <button class="filter-btn" data-f="Ambiente">😡 Ambiente</button>
+        <button class="filter-btn" data-f="Contrato">📄 Contrato</button>
+        <button class="filter-btn" data-f="Crecimiento">📉 Crecimiento</button>
+      </div>
+      <div id="lista"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+let reseñas = JSON.parse(localStorage.getItem('redflags')) || [
+  {empresa:"Empresa Ejemplo S.A.", puesto:"Atención a clientes", ciudad:"Guadalajara", rating:1, tags:["Pago","Horario"], texto:"Te pagan tarde, te descuentan por todo y te obligan a quedarte horas extra sin paga. El supervisor dice que 'es por amor a la camiseta'. Huye.", autor:"Anónimo", fecha: Date.now()},
+  {empresa:"Restaurante Ficticio", puesto:"Mesero", ciudad:"Tlajomulco", rating:2, tags:["Ambiente","Contrato"], texto:"Nunca me dieron contrato ni seguro. Las propinas las repartía el encargado como quería. Buen ambiente entre compañeros, pero la gerencia es lo peor.", autor:"Ex-mesero", fecha: Date.now()-100000},
+  {empresa:"Tienda Demo", puesto:"Cajero", ciudad:"Zapopan", rating:3, tags:["Crecimiento"], texto:"El sueldo es puntual, pero no hay crecimiento. Llevas 2 años y sigues en lo mismo, sin aumento ni capacitación.", autor:"Anónimo", fecha: Date.now()-200000}
+];
+let ratingSel = 0;
+let tagsSel = [];
+let filtroActual = "Todos";
+
+document.querySelectorAll('#stars span').forEach(s=>{
+  s.onclick = ()=>{
+    ratingSel = Number(s.dataset.v);
+    document.querySelectorAll('#stars span').forEach((x,i)=> x.classList.toggle('active', i < ratingSel));
+  }
+});
+document.querySelectorAll('.tag-btn').forEach(b=>{
+  b.onclick = ()=>{
+    b.classList.toggle('active');
+    let t = b.dataset.t;
+    if(tagsSel.includes(t)) tagsSel = tagsSel.filter(x=>x!==t);
+    else tagsSel.push(t);
+  }
+});
+document.querySelectorAll('.filter-btn').forEach(b=>{
+  b.onclick = ()=>{
+    document.querySelectorAll('.filter-btn').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    filtroActual = b.dataset.f;
+    render();
+  }
+});
+document.getElementById('search').addEventListener('input', render);
+document.getElementById('sort').addEventListener('change', render);
+
+function agregarResena(){
+  let empresa = document.getElementById('empresa').value.trim();
+  let puesto = document.getElementById('puesto').value.trim() || "No especificado";
+  let ciudad = document.getElementById('ciudad').value.trim() || "Sin ciudad";
+  let texto = document.getElementById('experiencia').value.trim();
+  let autor = document.getElementById('autor').value.trim() || "Anónimo";
+  if(!empresa || !texto){ alert("Falta la empresa y tu experiencia 😅"); return; }
+  if(ratingSel===0){ alert("Elige cuántas estrellas le das"); return; }
+  reseñas.unshift({empresa, puesto, ciudad, rating: ratingSel, tags: tagsSel.length?tagsSel:["Otro"], texto, autor, fecha: Date.now()});
+  localStorage.setItem('redflags', JSON.stringify(reseñas));
+  document.getElementById('empresa').value=""; document.getElementById('puesto').value=""; document.getElementById('ciudad').value=""; document.getElementById('experiencia').value=""; document.getElementById('autor').value="";
+  ratingSel=0; tagsSel=[];
+  document.querySelectorAll('#stars span').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.tag-btn').forEach(x=>x.classList.remove('active'));
+  render();
+  alert("¡Reseña publicada! 🚩");
+}
+function borrar(i){
+  if(confirm("¿Borrar esta reseña?")){ reseñas.splice(i,1); localStorage.setItem('redflags', JSON.stringify(reseñas)); render(); }
+}
+function exportar(){
+  let txt = reseñas.map(r=> `${r.empresa} - ${r.rating}/5 - ${r.tags.join(', ')}\n${r.texto}\n---`).join('\n');
+  navigator.clipboard.writeText(txt).then(()=> alert("Copiado al portapapeles 📋"));
+}
+function render(){
+  let q = document.getElementById('search').value.toLowerCase();
+  let sort = document.getElementById('sort').value;
+  let filtradas = reseñas.filter(r=>{
+    let matchQ = (r.empresa+r.puesto+r.ciudad+r.texto).toLowerCase().includes(q);
+    let matchF = filtroActual==="Todos" || r.tags.includes(filtroActual);
+    return matchQ && matchF;
+  });
+  if(sort==="worst") filtradas.sort((a,b)=>a.rating-b.rating);
+  if(sort==="best") filtradas.sort((a,b)=>b.rating-a.rating);
+  if(sort==="new") filtradas.sort((a,b)=>b.fecha-a.fecha);
+
+  document.getElementById('totalCount').textContent = reseñas.length;
+  document.getElementById('avgRating').textContent = reseñas.length ? (reseñas.reduce((s,r)=>s+r.rating,0)/reseñas.length).toFixed(1)+" ⭐" : "-";
+  document.getElementById('worstCount').textContent = reseñas.filter(r=>r.rating===1).length;
+
+  let cont = document.getElementById('lista');
+  if(!filtradas.length){ cont.innerHTML = `<div class="card empty"><h3>No hay reseñas con ese filtro 😇</h3><p>Sé el primero en contar tu experiencia.</p></div>`; return; }
+  cont.innerHTML = filtradas.map((r)=>{
+    let realIndex = reseñas.indexOf(r);
+    return `<div class="card">
+      <div class="card-top"><h3>🚩 ${r.empresa}</h3><button class="delete" onclick="borrar(${realIndex})">🗑️</button></div>
+      <div class="puesto">${r.puesto} • ${r.ciudad}</div>
+      <div>${r.tags.map(t=>`<span class="pill ${t}">${t}</span>`).join('')}</div>
+      <p class="desc">"${r.texto}"</p>
+      <div class="meta"><span>${'⭐'.repeat(r.rating)}${'☆'.repeat(5-r.rating)} ${r.rating}/5</span><span>Por: ${r.autor}</span></div>
+    </div>`
+  }).join('');
+}
+render();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js');
+}
+</script>
+</body>
+</html>
